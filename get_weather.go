@@ -25,7 +25,8 @@ func (c Conditions) Value() driver.Value {
 	if err != nil {
 		Alert(err, false)
 	}
-	return val
+	// string, not []byte: pq's CopyIn encodes []byte as bytea hex, which jsonb rejects
+	return string(val)
 }
 
 // Measure describes the json schema

@@ -1,0 +1,23 @@
+# Rootless Podman Quadlet for the weather database.
+# Install: cp deploy/psql_weather.container ~/.config/containers/systemd/
+#          systemctl --user daemon-reload && systemctl --user start psql_weather
+# Needs: sudo loginctl enable-linger pi  (so it starts at boot without a login)
+
+[Unit]
+Description=PostgreSQL for the weather project
+
+[Container]
+ContainerName=psql_weather
+Image=docker.io/library/postgres:19
+# Loopback only: reachable from the Pi itself or through an SSH tunnel
+PublishPort=127.0.0.1:5432:5432
+# PG 18+ images keep PGDATA in /var/lib/postgresql/<major>/docker; mount the parent
+Volume=psql_weather_data:/var/lib/postgresql
+Secret=psql_weather_postgres_pw,type=env,target=POSTGRES_PASSWORD
+Environment=TZ=Europe/Prague
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

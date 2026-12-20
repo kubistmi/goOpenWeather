@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 )
@@ -38,7 +39,12 @@ func Alert(err error, fatal bool) {
 func main() {
 	Batch, _ = strconv.Atoi(time.Now().Format("2006010215"))
 
-	path := os.Getenv("HOME") + "/go/src/weather/"
+	// config.json and sql/ live next to the binary, so cron's working directory does not matter
+	exe, err := os.Executable()
+	if err != nil {
+		log.Fatal(err)
+	}
+	path := filepath.Dir(exe) + "/"
 
 	conFile, err := os.Open(path + "config.json")
 	if err != nil {
